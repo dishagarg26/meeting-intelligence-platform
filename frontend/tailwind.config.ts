@@ -9,6 +9,10 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-geist-sans)", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+        mono: ["var(--font-geist-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+      },
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
@@ -60,9 +64,17 @@ const config: Config = {
           "0%, 100%": { opacity: "1" },
           "50%": { opacity: "0.6" },
         },
+        eqBar: {
+          "0%, 100%": { transform: "scaleY(0.32)" },
+          "50%": { transform: "scaleY(1)" },
+        },
       },
       animation: {
         "pulse-subtle": "pulseSubtle 2s ease-in-out infinite",
+        "eq-1": "eqBar 0.78s ease-in-out infinite",
+        "eq-2": "eqBar 0.62s ease-in-out 0.14s infinite",
+        "eq-3": "eqBar 0.88s ease-in-out 0.28s infinite",
+        "eq-4": "eqBar 0.70s ease-in-out 0.08s infinite",
       },
     },
   },

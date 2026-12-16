@@ -10,7 +10,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [newMeetingModalOpen, setNewMeetingModalOpen] = useState<boolean>(false);
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex">
+    <div className="relative min-h-screen bg-background text-foreground flex">
+      {/* Subtle Ambient Mesh Backdrop */}
+      <div className="pointer-events-none fixed inset-0 bg-ambient-mesh z-0" />
+
       {/* Sidebar */}
       <Sidebar
         isOpenMobile={mobileMenuOpen}
@@ -19,7 +22,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
+      <div className="relative z-10 flex-1 lg:pl-64 flex flex-col min-w-0">
         <Navbar
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onOpenNewMeeting={() => setNewMeetingModalOpen(true)}

@@ -72,7 +72,13 @@ export function MediaPlayer({
   const isBlurred = !hasAudio && duration > 0;
 
   return (
-    <div className="sticky top-16 z-20 bg-card/95 backdrop-blur-md border-b border-border/80 px-4 sm:px-6 py-3 shadow-sm relative overflow-hidden">
+    <div
+      className={`sticky top-16 z-20 rounded-2xl bg-card/90 backdrop-blur-xl border px-4 sm:px-6 py-3 shadow-md transition-all duration-300 relative overflow-hidden ${
+        isPlaying
+          ? "border-brand-500/45 shadow-lg shadow-brand-500/10"
+          : "border-border/80"
+      }`}
+    >
       {/* Blurred Overlay when Audio is not generated */}
       {isBlurred && (
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-card/75 dark:bg-card/85 backdrop-blur-[5px] px-4">
@@ -86,7 +92,7 @@ export function MediaPlayer({
               <button
                 onClick={onGenerateAudio}
                 disabled={isGeneratingAudio}
-                className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold shadow-md shadow-brand-500/25 transition-all hover:scale-105 active:scale-95 disabled:opacity-60 disabled:hover:scale-100 cursor-pointer"
+                className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-brand-600 to-violet-500 hover:from-brand-500 hover:to-violet-400 text-white text-xs font-semibold shadow-md shadow-brand-500/25 transition-all hover:scale-105 active:scale-95 disabled:opacity-60 disabled:hover:scale-100 cursor-pointer"
               >
                 {isGeneratingAudio ? (
                   <>
@@ -136,7 +142,7 @@ export function MediaPlayer({
               onClick={onTogglePlay}
               disabled={disabled || duration <= 0 || isBlurred}
               title={isPlaying ? "Pause (Space)" : "Play (Space)"}
-              className="w-10 h-10 rounded-xl bg-brand-500 hover:bg-brand-600 text-white flex items-center justify-center shadow-md shadow-brand-500/25 transition-all hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100 cursor-pointer"
+              className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-violet-500 hover:from-brand-500 hover:to-violet-400 text-white flex items-center justify-center shadow-md shadow-brand-500/30 transition-all hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100 cursor-pointer"
             >
               {isPlaying ? (
                 <Pause className="w-5 h-5 fill-current" />
@@ -172,21 +178,30 @@ export function MediaPlayer({
             </div>
           </div>
 
-          {/* Right: Engine mode indicator */}
-          <div className="flex items-center gap-2">
+          {/* Right: Live Equalizer + Engine mode indicator */}
+          <div className="flex items-center gap-2.5">
+            {isPlaying && !isBlurred && (
+              <div className="hidden sm:flex items-end gap-[3px] h-4 px-1" aria-hidden="true">
+                <span className="w-[3px] h-full rounded-full bg-brand-500 origin-bottom animate-eq-1" />
+                <span className="w-[3px] h-full rounded-full bg-violet-400 origin-bottom animate-eq-2" />
+                <span className="w-[3px] h-full rounded-full bg-sky-400 origin-bottom animate-eq-3" />
+                <span className="w-[3px] h-full rounded-full bg-brand-400 origin-bottom animate-eq-4" />
+              </div>
+            )}
+
             {disabled || duration <= 0 ? (
               <span className="text-[11px] text-muted-foreground bg-muted px-2.5 py-1 rounded-lg">
                 No Audio Track
               </span>
             ) : isRealAudio ? (
-              <span className="flex items-center gap-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-lg">
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg">
                 <Volume2 className="w-3.5 h-3.5" />
-                <span>Real Audio</span>
+                <span>Neural Audio</span>
               </span>
             ) : (
-              <span className="flex items-center gap-1.5 text-[11px] font-medium text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/60 px-2.5 py-1 rounded-lg">
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-brand-600 dark:text-brand-400 bg-brand-500/10 border border-brand-500/20 px-2.5 py-1 rounded-lg">
                 <Radio className="w-3.5 h-3.5 animate-pulse" />
-                <span>Simulated Clock</span>
+                <span>Synced Clock</span>
               </span>
             )}
           </div>
@@ -195,4 +210,3 @@ export function MediaPlayer({
     </div>
   );
 }
-

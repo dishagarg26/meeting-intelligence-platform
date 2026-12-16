@@ -1,7 +1,17 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
-import { Sparkles, Plus, Loader2, RefreshCw, AlertCircle, Inbox } from "lucide-react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
+import Link from "next/link";
+import {
+  Sparkles,
+  RefreshCw,
+  AlertCircle,
+  Inbox,
+  Clock,
+  CheckSquare,
+  AudioWaveform,
+  Search,
+} from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { MeetingCard } from "@/components/meetings/MeetingCard";
 import { MeetingFilters } from "@/components/meetings/MeetingFilters";
@@ -9,6 +19,7 @@ import { DeleteDialog } from "@/components/meetings/DeleteDialog";
 import { EditMeetingModal } from "@/components/meetings/EditMeetingModal";
 import { MeetingListItem, Participant, Tag, MeetingDetail } from "@/types/api";
 import { api } from "@/lib/api";
+import { formatDuration } from "@/lib/utils";
 import { useToast } from "@/components/ui/Toast";
 
 export default function LibraryPage() {
@@ -70,6 +81,13 @@ export default function LibraryPage() {
     return () => window.removeEventListener("meeting_created", handleCreated);
   }, [fetchMeetings]);
 
+  const stats = useMemo(() => {
+    const totalDuration = meetings.reduce((acc, m) => acc + (m.duration_sec || 0), 0);
+    const totalActions = meetings.reduce((acc, m) => acc + (m.action_items_count || 0), 0);
+    const syncedCount = meetings.filter((m) => m.has_transcript).length;
+    return { totalDuration, totalActions, syncedCount };
+  }, [meetings]);
+
   const handleDeleteConfirm = async () => {
     if (!deleteTarget) return;
     try {
@@ -98,28 +116,79 @@ export default function LibraryPage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground tracking-tight flex items-center gap-2.5">
-              <span>My Meetings</span>
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-300 border border-brand-200/60 dark:border-brand-900/60">
-                {total} Total
-              </span>
-            </h1>
-            <p className="text-xs text-muted-foreground mt-1">
-              Synchronized meeting recordings, AI generated summaries, and action items
-            </p>
-          </div>
+        {/* Hero Intelligence Header */}
+        <section className="relative overflow-hidden rounded-3xl border border-border/80 bg-card/85 backdrop-blur-xl p-6 sm:p-7 shadow-sm">
+          <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-brand-500/15 blur-3xl" />
+          <div className="pointer-events-none absolute -left-16 -bottom-20 h-48 w-48 rounded-full bg-sky-500/10 blur-3xl" />
 
-          <button
-            onClick={() => fetchMeetings()}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 rounded-xl transition-colors self-start sm:self-auto"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-            <span>Refresh</span>
-          </button>
-        </div>
+          <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div className="space-y-2.5 max-w-2xl">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-[11px] font-semibold text-brand-700 dark:text-brand-300">
+                <Sparkles className="w-3.5 h-3.5 text-brand-500" />
+                <span>BriefFlow Intelligence Hub</span>
+              </div>
+
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                My Meetings,{" "}
+                <span className="bg-gradient-to-r from-brand-600 via-violet-500 to-sky-500 dark:from-brand-300 dark:via-violet-300 dark:to-sky-300 bg-clip-text text-transparent">
+                  Distilled.
+                </span>
+              </h1>
+
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                Synchronized voice playback, AI executive briefs, clickable chapters, and speaker-attributed action items in one place.
+              </p>
+            </div>
+
+            {/* Live Stats + Quick Actions */}
+            <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-3">
+              <div className="grid grid-cols-3 gap-2.5">
+                <div className="px-3.5 py-2.5 rounded-2xl bg-background/80 border border-border/80 text-left">
+                  <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <AudioWaveform className="w-3 h-3 text-brand-500" />
+                    <span>Meetings</span>
+                  </div>
+                  <p className="text-lg font-bold font-mono text-foreground mt-0.5">{total}</p>
+                </div>
+
+                <div className="px-3.5 py-2.5 rounded-2xl bg-background/80 border border-border/80 text-left">
+                  <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <Clock className="w-3 h-3 text-sky-500" />
+                    <span>Audio</span>
+                  </div>
+                  <p className="text-lg font-bold font-mono text-foreground mt-0.5">
+                    {formatDuration(stats.totalDuration)}
+                  </p>
+                </div>
+
+                <div className="px-3.5 py-2.5 rounded-2xl bg-background/80 border border-border/80 text-left">
+                  <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <CheckSquare className="w-3 h-3 text-emerald-500" />
+                    <span>Actions</span>
+                  </div>
+                  <p className="text-lg font-bold font-mono text-foreground mt-0.5">{stats.totalActions}</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 justify-end">
+                <Link
+                  href="/search"
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground bg-background/80 hover:bg-muted/70 border border-border/80 rounded-xl transition-colors"
+                >
+                  <Search className="w-3.5 h-3.5" />
+                  <span>Deep Search</span>
+                </Link>
+                <button
+                  onClick={() => fetchMeetings()}
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground bg-background/80 hover:bg-muted/70 border border-border/80 rounded-xl transition-colors cursor-pointer"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-brand-500" : ""}`} />
+                  <span>Refresh</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* Filters */}
         <MeetingFilters
@@ -137,7 +206,7 @@ export default function LibraryPage() {
             {[1, 2, 3, 4, 5, 6].map((n) => (
               <div
                 key={n}
-                className="h-48 rounded-2xl bg-muted/40 border border-border/60 animate-pulse"
+                className="h-56 rounded-2xl bg-card/60 border border-border/60 animate-pulse"
               />
             ))}
           </div>
@@ -153,8 +222,8 @@ export default function LibraryPage() {
             </button>
           </div>
         ) : meetings.length === 0 ? (
-          <div className="p-16 text-center rounded-2xl border border-dashed border-border bg-card space-y-3">
-            <div className="w-14 h-14 rounded-2xl bg-muted/60 text-muted-foreground flex items-center justify-center mx-auto">
+          <div className="p-16 text-center rounded-2xl border border-dashed border-border bg-card/80 space-y-3">
+            <div className="w-14 h-14 rounded-2xl bg-brand-500/10 text-brand-500 flex items-center justify-center mx-auto">
               <Inbox className="w-7 h-7" />
             </div>
             <h3 className="text-base font-bold text-foreground">No meetings found</h3>

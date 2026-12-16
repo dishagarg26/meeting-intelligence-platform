@@ -44,10 +44,15 @@ export const TranscriptLine = React.memo(function TranscriptLine({
       className={cn(
         "group relative flex items-start gap-3.5 p-3.5 rounded-2xl cursor-pointer transition-all duration-150 border",
         isActive
-          ? "bg-brand-50/80 dark:bg-brand-950/60 border-brand-500/50 shadow-sm ring-1 ring-brand-500/20"
-          : "bg-transparent border-transparent hover:bg-muted/40 hover:border-border/60"
+          ? "bg-gradient-to-r from-brand-500/15 via-brand-500/5 to-transparent border-brand-500/50 shadow-sm ring-1 ring-brand-500/20"
+          : "bg-transparent border-transparent hover:bg-muted/45 hover:border-border/60"
       )}
     >
+      {/* Active Left Glow Strip */}
+      {isActive && (
+        <span className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-gradient-to-b from-brand-500 to-sky-400" />
+      )}
+
       {/* Speaker Avatar */}
       <div
         className={cn(
@@ -71,6 +76,13 @@ export const TranscriptLine = React.memo(function TranscriptLine({
               <Play className="w-2.5 h-2.5 opacity-0 group-hover:opacity-100 fill-current" />
               <span>{formatTime(segment.start_sec)}</span>
             </span>
+            {isActive && (
+              <span className="inline-flex items-end gap-[2px] h-3 ml-1" aria-hidden="true">
+                <span className="w-[2.5px] h-full rounded-full bg-brand-500 origin-bottom animate-eq-1" />
+                <span className="w-[2.5px] h-full rounded-full bg-violet-400 origin-bottom animate-eq-2" />
+                <span className="w-[2.5px] h-full rounded-full bg-sky-400 origin-bottom animate-eq-3" />
+              </span>
+            )}
           </div>
 
           {/* Comment Trigger / Badge */}
