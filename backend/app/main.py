@@ -13,8 +13,9 @@ load_dotenv(dotenv_path="../.env")
 
 from backend.app.core.database import engine, Base, SessionLocal
 from backend.app.models.models import *
+from backend.app.models.capabilities import *
 from backend.app.seed.seed_data import seed_database
-from backend.app.routers import meetings, action_items, participants, tags, health, bonus
+from backend.app.routers import meetings, action_items, participants, tags, health, bonus, capabilities
 
 
 from pathlib import Path
@@ -115,6 +116,7 @@ for pfx in ["/api", ""]:
     app.include_router(tags.router, prefix=pfx)
     app.include_router(health.router, prefix=pfx)
     app.include_router(bonus.router, prefix=pfx)
+    app.include_router(capabilities.router, prefix=pfx)
 
 
 @app.get("/")

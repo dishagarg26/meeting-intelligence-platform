@@ -44,12 +44,12 @@ export function Sidebar({ onOpenNewMeeting, isOpenMobile = false, onCloseMobile 
     },
   ];
 
-  const comingSoonItems = [
-    { label: "Live Notetaker Bot", href: "/settings?tab=bot", icon: Radio, badge: "Soon", iconColor: "text-rose-500/80 dark:text-rose-400/80" },
-    { label: "Team Workspace", href: "/settings?tab=team", icon: Users, badge: "Soon", iconColor: "text-sky-500/80 dark:text-sky-400/80" },
-    { label: "Integrations", href: "/integrations", icon: Plug, badge: "Soon", iconColor: "text-emerald-500/80 dark:text-emerald-400/80" },
-    { label: "Conversation Intel", href: "/settings?tab=analytics", icon: BarChart3, badge: "Soon", iconColor: "text-amber-500/80 dark:text-amber-400/80" },
-    { label: "Settings", href: "/settings", icon: Settings, iconColor: "text-indigo-500/80 dark:text-indigo-400/80" },
+  const comingSoonItems: { label: string; href: string; icon: any; badge?: string; iconColor: string }[] = [
+    { label: "Live Notetaker Bot", href: "/bot", icon: Radio, iconColor: "text-rose-500 dark:text-rose-400" },
+    { label: "Team Workspace", href: "/team", icon: Users, iconColor: "text-sky-500 dark:text-sky-400" },
+    { label: "Integrations", href: "/integrations", icon: Plug, iconColor: "text-emerald-500 dark:text-emerald-400" },
+    { label: "Conversation Intel", href: "/analytics", icon: BarChart3, iconColor: "text-amber-500 dark:text-amber-400" },
+    { label: "Settings", href: "/settings", icon: Settings, iconColor: "text-indigo-500 dark:text-indigo-400" },
   ];
 
   return (
