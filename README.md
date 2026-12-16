@@ -6,13 +6,11 @@ Built with **Next.js 14 (App Router)**, **TypeScript**, **Tailwind CSS**, **Fast
 
 ---
 
-## Live Public Links
+## Live Demo
 
-- **Live Web Application (Vercel)**: [`https://meeting-intelligence-platform-pi.vercel.app`](https://meeting-intelligence-platform-pi.vercel.app)
-- **Backend API & Interactive Docs (Render)**: [`https://briefflow-backend.onrender.com/docs`](https://briefflow-backend.onrender.com/docs)
-- **API Health Check**: [`https://briefflow-backend.onrender.com/api/health`](https://briefflow-backend.onrender.com/api/health)
+- **Live Web Application**: [`https://meeting-intelligence-platform-pi.vercel.app`](https://meeting-intelligence-platform-pi.vercel.app)
 
-> **Note on Cold Starts:** The backend runs on Render's free tier and sleeps after 15 minutes of inactivity. The first request after idle may take ~30–50 seconds to wake up.
+> **Note:** On the first visit after inactivity, the backend may take ~30–50 seconds to wake up.
 
 ---
 
@@ -119,7 +117,7 @@ PYTHONPATH=. backend/.venv/bin/pytest backend/tests/test_api.py backend/tests/te
 ## Deployment
 
 - **Backend (Render)**: Configured via [render.yaml](render.yaml).
-- **Frontend (Vercel)**: Set Root Directory to `frontend` and configure `NEXT_PUBLIC_API_URL=https://briefflow-backend.onrender.com/api`.
+- **Frontend (Vercel)**: Set Root Directory to `frontend` and configure `NEXT_PUBLIC_API_URL` to your deployed backend `/api` URL.
 
 ---
 
