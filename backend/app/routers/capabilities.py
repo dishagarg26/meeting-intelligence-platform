@@ -13,6 +13,7 @@ from backend.app.models.capabilities import (
     WorkspaceMember,
     IntegrationConfig,
     WorkspaceSetting,
+    MeetingTemplate,
 )
 from backend.app.schemas.capabilities import (
     BotSessionCreate,
@@ -32,9 +33,15 @@ from backend.app.schemas.capabilities import (
     KeywordStat,
     MeetingIntelItem,
     SentimentSummary,
+    MeetingTemplateCreate,
+    MeetingTemplateUpdate,
+    MeetingTemplateResponse,
+    ApplyTemplateRequest,
+    ApplyTemplateResponse,
 )
 from backend.app.schemas.schemas import MeetingCreate
 from backend.app.services.meeting_service import create_meeting
+from backend.app.services.ai_service import generate_templated_summary
 
 router = APIRouter(tags=["capabilities"])
 
@@ -588,3 +595,245 @@ def update_workspace_settings(payload: WorkspaceSettingUpdate, db: Session = Dep
     db.commit()
     db.refresh(setting)
     return setting
+
+
+# ==============================================================================
+# 6. MEETING TEMPLATES & CUSTOM AI PROMPTS
+# ==============================================================================
+
+DEFAULT_TEMPLATES = [
+    {
+        "name": "Executive Brief",
+        "slug": "executive-brief",
+        "category": "General",
+        "description": "Distills high-level decisions, strategic alignment, risks, and owner-assigned next steps.",
+        "system_prompt": "Summarize key leadership decisions, strategic risks, timelines, and clear action owners concisely.",
+        "focus_sections": ["Strategic Decisions", "Key Risks & Dependencies", "Next Steps"],
+        "color": "violet",
+    },
+    {
+        "name": "Sales Discovery Call",
+        "slug": "sales-discovery",
+        "category": "Sales",
+        "description": "Extracts customer pain points, budget & timeline signals, objections, and deal momentum.",
+        "system_prompt": "Analyze the call from an Account Executive perspective: highlight buyer pain points, timeline/budget cues, objections, and next deal milestones.",
+        "focus_sections": ["Customer Pain Points", "Budget & Timeline", "Objections & Risks", "Deal Next Steps"],
+        "color": "emerald",
+    },
+    {
+        "name": "Engineering Sprint Retro",
+        "slug": "engineering-sprint-retro",
+        "category": "Engineering",
+        "description": "Captures what went well, blockers, technical debt, and concrete process improvements.",
+        "system_prompt": "Structure notes for an engineering retrospective: wins shipped, bottlenecks/incidents, technical debt, and sprint action items.",
+        "focus_sections": ["What Went Well", "Blockers & Bottlenecks", "Technical Debt", "Sprint Action Items"],
+        "color": "cyan",
+    },
+    {
+        "name": "1-on-1 Coaching & Sync",
+        "slug": "one-on-one-sync",
+        "category": "HR",
+        "description": "Organizes wins, support needed, workload balance, and career growth follow-ups.",
+        "system_prompt": "Summarize this 1-on-1 check-in warmly and clearly: highlight recent wins, blockers requiring manager support, and growth goals.",
+        "focus_sections": ["Wins & Progress", "Challenges & Support Needed", "Follow-ups"],
+        "color": "amber",
+    },
+    {
+        "name": "Candidate Interview",
+        "slug": "candidate-interview",
+        "category": "HR",
+        "description": "Synthesizes technical strengths, project depth, areas to probe, and hiring signal.",
+        "system_prompt": "Evaluate interview discussion objectively: extract demonstrated strengths, problem-solving examples, open questions, and hiring signal.",
+        "focus_sections": ["Technical Strengths", "Experience Highlights", "Areas to Probe", "Hiring Signal"],
+        "color": "rose",
+    },
+]
+
+
+def _ensure_default_templates(db: Session) -> None:
+    if db.query(MeetingTemplate).count() > 0:
+        return
+    for item in DEFAULT_TEMPLATES:
+        db.add(
+            MeetingTemplate(
+                name=item["name"],
+                slug=item["slug"],
+                category=item["category"],
+                description=item["description"],
+                system_prompt=item["system_prompt"],
+                focus_sections_json=json.dumps(item["focus_sections"]),
+                color=item["color"],
+                is_builtin=True,
+                usage_count=0,
+            )
+        )
+    db.commit()
+
+
+def _to_template_response(row: MeetingTemplate) -> MeetingTemplateResponse:
+    try:
+        sections = json.loads(row.focus_sections_json or "[]")
+    except Exception:
+        sections = []
+    return MeetingTemplateResponse(
+        id=row.id,
+        name=row.name,
+        slug=row.slug,
+        category=row.category,
+        description=row.description,
+        system_prompt=row.system_prompt,
+        focus_sections=sections,
+        color=row.color,
+        is_builtin=row.is_builtin,
+        usage_count=row.usage_count,
+        created_at=row.created_at,
+        updated_at=row.updated_at,
+    )
+
+
+@router.get("/templates", response_model=List[MeetingTemplateResponse])
+def list_templates(db: Session = Depends(get_db)):
+    _ensure_default_templates(db)
+    rows = db.query(MeetingTemplate).order_by(MeetingTemplate.is_builtin.desc(), MeetingTemplate.id.asc()).all()
+    return [_to_template_response(r) for r in rows]
+
+
+@router.post("/templates", response_model=MeetingTemplateResponse, status_code=status.HTTP_201_CREATED)
+def create_template(payload: MeetingTemplateCreate, db: Session = Depends(get_db)):
+    _ensure_default_templates(db)
+    base_slug = "-".join(payload.name.lower().split())[:80] or "custom-template"
+    slug = base_slug
+    counter = 1
+    while db.query(MeetingTemplate).filter(MeetingTemplate.slug == slug).first():
+        counter += 1
+        slug = f"{base_slug}-{counter}"
+
+    row = MeetingTemplate(
+        name=payload.name.strip(),
+        slug=slug,
+        category=payload.category.strip() or "Custom",
+        description=payload.description.strip(),
+        system_prompt=payload.system_prompt.strip(),
+        focus_sections_json=json.dumps([s.strip() for s in payload.focus_sections if s.strip()]),
+        color=payload.color.strip() or "violet",
+        is_builtin=False,
+        usage_count=0,
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return _to_template_response(row)
+
+
+@router.put("/templates/{template_id}", response_model=MeetingTemplateResponse)
+def update_template(template_id: int, payload: MeetingTemplateUpdate, db: Session = Depends(get_db)):
+    _ensure_default_templates(db)
+    row = db.query(MeetingTemplate).filter(MeetingTemplate.id == template_id).first()
+    if not row:
+        raise HTTPException(status_code=404, detail="Template not found")
+
+    if payload.name is not None:
+        row.name = payload.name.strip()
+    if payload.category is not None:
+        row.category = payload.category.strip()
+    if payload.description is not None:
+        row.description = payload.description.strip()
+    if payload.system_prompt is not None:
+        row.system_prompt = payload.system_prompt.strip()
+    if payload.focus_sections is not None:
+        row.focus_sections_json = json.dumps([s.strip() for s in payload.focus_sections if s.strip()])
+    if payload.color is not None:
+        row.color = payload.color.strip()
+
+    db.commit()
+    db.refresh(row)
+    return _to_template_response(row)
+
+
+@router.delete("/templates/{template_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_template(template_id: int, db: Session = Depends(get_db)):
+    row = db.query(MeetingTemplate).filter(MeetingTemplate.id == template_id).first()
+    if not row:
+        raise HTTPException(status_code=404, detail="Template not found")
+    if row.is_builtin:
+        raise HTTPException(status_code=400, detail="Built-in templates cannot be deleted")
+    db.delete(row)
+    db.commit()
+    return None
+
+
+@router.post("/meetings/{meeting_id}/apply-template", response_model=ApplyTemplateResponse)
+async def apply_template_to_meeting(
+    meeting_id: int,
+    payload: ApplyTemplateRequest,
+    db: Session = Depends(get_db),
+):
+    _ensure_default_templates(db)
+    meeting = db.query(Meeting).filter(Meeting.id == meeting_id).first()
+    if not meeting:
+        raise HTTPException(status_code=404, detail="Meeting not found")
+
+    template_obj = None
+    if payload.template_id is not None:
+        template_obj = db.query(MeetingTemplate).filter(MeetingTemplate.id == payload.template_id).first()
+        if not template_obj:
+            raise HTTPException(status_code=404, detail="Template not found")
+
+    if not template_obj and not (payload.custom_prompt and payload.custom_prompt.strip()):
+        raise HTTPException(status_code=422, detail="Provide either template_id or custom_prompt")
+
+    template_name = template_obj.name if template_obj else "Custom AI Prompt"
+    prompt_parts = []
+    if template_obj:
+        prompt_parts.append(template_obj.system_prompt)
+    if payload.custom_prompt and payload.custom_prompt.strip():
+        prompt_parts.append(payload.custom_prompt.strip())
+    combined_prompt = " ".join(prompt_parts)
+
+    try:
+        sections = json.loads(template_obj.focus_sections_json or "[]") if template_obj else []
+    except Exception:
+        sections = []
+
+    seg_dicts = [
+        {
+            "speaker_label": s.speaker_label,
+            "speaker_id": s.speaker_id,
+            "start_sec": s.start_sec,
+            "end_sec": s.end_sec,
+            "text": s.text,
+        }
+        for s in (meeting.transcript_segments or [])
+    ]
+
+    ai_result = await generate_templated_summary(
+        meeting_title=meeting.title,
+        segments=seg_dicts,
+        template_name=template_name,
+        custom_prompt=combined_prompt,
+        focus_sections=sections,
+    )
+
+    if meeting.summary:
+        meeting.summary.overview = ai_result["overview"]
+        meeting.summary.keywords_json = json.dumps(ai_result["keywords"])
+    else:
+        db.add(
+            Summary(
+                meeting_id=meeting.id,
+                overview=ai_result["overview"],
+                keywords_json=json.dumps(ai_result["keywords"]),
+            )
+        )
+
+    if template_obj:
+        template_obj.usage_count = (template_obj.usage_count or 0) + 1
+
+    db.commit()
+
+    return ApplyTemplateResponse(
+        meeting_id=meeting.id,
+        template_name=template_name,
+        overview=ai_result["overview"],
+        keywords=ai_result["keywords"],
+    )

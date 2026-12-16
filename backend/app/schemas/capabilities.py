@@ -168,3 +168,49 @@ class ConversationAnalyticsResponse(BaseModel):
     top_keywords: List[KeywordStat]
     sentiment: SentimentSummary
     meetings_breakdown: List[MeetingIntelItem]
+
+
+# --- Meeting Templates & Custom AI Prompts ---
+class MeetingTemplateCreate(BaseModel):
+    name: str = Field(..., min_length=1, max_length=120)
+    category: str = Field(default="Custom", max_length=60)
+    description: str = Field(..., min_length=1)
+    system_prompt: str = Field(..., min_length=1)
+    focus_sections: List[str] = Field(default_factory=list)
+    color: str = Field(default="violet", max_length=30)
+
+
+class MeetingTemplateUpdate(BaseModel):
+    name: Optional[str] = Field(default=None, min_length=1, max_length=120)
+    category: Optional[str] = Field(default=None, max_length=60)
+    description: Optional[str] = None
+    system_prompt: Optional[str] = None
+    focus_sections: Optional[List[str]] = None
+    color: Optional[str] = Field(default=None, max_length=30)
+
+
+class MeetingTemplateResponse(BaseModel):
+    id: int
+    name: str
+    slug: str
+    category: str
+    description: str
+    system_prompt: str
+    focus_sections: List[str]
+    color: str
+    is_builtin: bool
+    usage_count: int
+    created_at: datetime
+    updated_at: datetime
+
+
+class ApplyTemplateRequest(BaseModel):
+    template_id: Optional[int] = None
+    custom_prompt: Optional[str] = None
+
+
+class ApplyTemplateResponse(BaseModel):
+    meeting_id: int
+    template_name: str
+    overview: str
+    keywords: List[str]

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import {
   Sparkles,
   CheckSquare,
@@ -9,12 +10,14 @@ import {
   RotateCw,
   Loader2,
   Tag as TagIcon,
+  Wand2,
 } from "lucide-react";
-import { MeetingDetail, Chapter, ActionItem, Participant, Summary } from "@/types/api";
+import { MeetingDetail, Summary } from "@/types/api";
 import { ChaptersList } from "./ChaptersList";
 import { ActionItemList } from "./ActionItemList";
 import { MeetingChat } from "./MeetingChat";
 import { api } from "@/lib/api";
+import { capabilitiesApi, MeetingTemplate } from "@/lib/capabilitiesApi";
 import { useToast } from "@/components/ui/Toast";
 
 interface SummaryPanelProps {
@@ -34,6 +37,22 @@ export function SummaryPanel({
   const [activeTab, setActiveTab] = useState<"summary" | "actions" | "chapters" | "chat">("summary");
   const [regenerating, setRegenerating] = useState<boolean>(false);
 
+  // Templates & Custom Prompts state
+  const [templates, setTemplates] = useState<MeetingTemplate[]>([]);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>("");
+  const [customPrompt, setCustomPrompt] = useState<string>("");
+  const [applyingTemplate, setApplyingTemplate] = useState<boolean>(false);
+
+  useEffect(() => {
+    capabilitiesApi
+      .getTemplates()
+      .then((list) => {
+        setTemplates(list);
+        if (list.length > 0) setSelectedTemplateId(String(list[0].id));
+      })
+      .catch(() => {});
+  }, []);
+
   const summary = meeting.summary;
   const keywords = summary?.keywords || [];
   const actionItems = meeting.action_items || [];
@@ -49,6 +68,33 @@ export function SummaryPanel({
       showToast(err.message || "Failed to regenerate summary", "error");
     } finally {
       setRegenerating(false);
+    }
+  };
+
+  const handleApplyTemplate = async () => {
+    if (!selectedTemplateId && !customPrompt.trim()) {
+      showToast("Select a template or enter a custom prompt", "error");
+      return;
+    }
+    setApplyingTemplate(true);
+    try {
+      const res = await capabilitiesApi.applyTemplateToMeeting(meeting.id, {
+        template_id: selectedTemplateId ? Number(selectedTemplateId) : undefined,
+        custom_prompt: customPrompt.trim() || undefined,
+      });
+      onSummaryUpdated({
+        id: summary?.id || 0,
+        meeting_id: meeting.id,
+        overview: res.overview,
+        keywords: res.keywords,
+        chapters: summary?.chapters || chapters,
+        generated_at: new Date().toISOString(),
+      });
+      showToast(`Applied "${res.template_name}"`, "success");
+    } catch (err: any) {
+      showToast(err.message || "Failed to apply AI template", "error");
+    } finally {
+      setApplyingTemplate(false);
     }
   };
 
@@ -136,6 +182,57 @@ export function SummaryPanel({
         {/* Tab 1: Summary & Keywords */}
         {activeTab === "summary" && (
           <div className="space-y-6 animate-in fade-in">
+            {/* Template & Custom Prompt Runner */}
+            {meeting.duration_sec > 0 && (
+              <div className="p-3.5 rounded-2xl bg-gradient-to-r from-fuchsia-500/[0.07] via-violet-500/[0.06] to-cyan-500/[0.07] border border-fuchsia-500/20 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-fuchsia-700 dark:text-fuchsia-300">
+                    <Wand2 className="w-3.5 h-3.5 text-fuchsia-500" />
+                    <span>AI Summary Template</span>
+                  </span>
+                  <Link
+                    href="/templates"
+                    className="text-[11px] font-semibold text-cyan-600 dark:text-cyan-400 hover:underline"
+                  >
+                    Manage Templates
+                  </Link>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <select
+                    value={selectedTemplateId}
+                    onChange={(e) => setSelectedTemplateId(e.target.value)}
+                    className="px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-border bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-fuchsia-500/30 cursor-pointer"
+                  >
+                    <option value="">Custom Prompt Only</option>
+                    {templates.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name} ({t.category})
+                      </option>
+                    ))}
+                  </select>
+
+                  <input
+                    type="text"
+                    value={customPrompt}
+                    onChange={(e) => setCustomPrompt(e.target.value)}
+                    placeholder="Optional custom focus (e.g., highlight risks & budget)..."
+                    className="flex-1 px-3 py-1.5 text-xs rounded-xl border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-fuchsia-500/30"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={handleApplyTemplate}
+                    disabled={applyingTemplate}
+                    className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-600 text-white text-xs font-semibold shadow-sm hover:opacity-95 disabled:opacity-50 cursor-pointer shrink-0 flex items-center justify-center gap-1.5"
+                  >
+                    {applyingTemplate && <Loader2 className="w-3 h-3 animate-spin" />}
+                    <span>{applyingTemplate ? "Applying..." : "Apply"}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Overview */}
             <div>
               <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
@@ -143,7 +240,7 @@ export function SummaryPanel({
                 <span>Executive Overview</span>
               </h4>
               {summary?.overview ? (
-                <div className="p-4 rounded-xl bg-muted/30 border border-border text-xs sm:text-sm text-foreground/90 leading-relaxed space-y-2">
+                <div className="p-4 rounded-xl bg-muted/30 border border-border text-xs sm:text-sm text-foreground/90 leading-relaxed whitespace-pre-line space-y-2">
                   <p>{summary.overview}</p>
                 </div>
               ) : (

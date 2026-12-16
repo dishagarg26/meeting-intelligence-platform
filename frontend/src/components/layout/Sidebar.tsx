@@ -14,6 +14,7 @@ import {
   Radio,
   AudioWaveform,
   Sparkles,
+  Wand2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
@@ -49,6 +50,7 @@ export function Sidebar({ onOpenNewMeeting, isOpenMobile = false, onCloseMobile 
     { label: "Team Workspace", href: "/team", icon: Users, iconColor: "text-sky-500 dark:text-sky-400" },
     { label: "Integrations", href: "/integrations", icon: Plug, iconColor: "text-emerald-500 dark:text-emerald-400" },
     { label: "Conversation Intel", href: "/analytics", icon: BarChart3, iconColor: "text-amber-500 dark:text-amber-400" },
+    { label: "AI Templates", href: "/templates", icon: Wand2, iconColor: "text-fuchsia-500 dark:text-fuchsia-400" },
     { label: "Settings", href: "/settings", icon: Settings, iconColor: "text-indigo-500 dark:text-indigo-400" },
   ];
 

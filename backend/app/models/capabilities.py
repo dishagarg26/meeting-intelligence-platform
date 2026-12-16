@@ -66,3 +66,20 @@ class WorkspaceSetting(Base):
     audit_log_enabled = Column(Boolean, nullable=False, default=True)
     default_export_format = Column(String(10), nullable=False, default="md")
     updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class MeetingTemplate(Base):
+    __tablename__ = "meeting_templates"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    name = Column(String(120), nullable=False)
+    slug = Column(String(120), nullable=False, unique=True)
+    category = Column(String(60), nullable=False, default="General")
+    description = Column(Text, nullable=False)
+    system_prompt = Column(Text, nullable=False)
+    focus_sections_json = Column(Text, nullable=False, default="[]")
+    color = Column(String(30), nullable=False, default="violet")
+    is_builtin = Column(Boolean, nullable=False, default=False)
+    usage_count = Column(Integer, nullable=False, default=0)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)

@@ -417,3 +417,177 @@ Question: {question}
         "answer": f"According to the meeting records for {meeting_title}, this topic was addressed in the agenda.",
         "relevant_segments": []
     }
+
+
+
+def _build_offline_templated_summary(
+    meeting_title: str,
+    segments: List[Dict[str, Any]],
+    template_name: str,
+    custom_prompt: str,
+    focus_sections: List[str],
+) -> Dict[str, Any]:
+    """Deterministic template-aware summary extractor when LLM API keys are absent."""
+    keywords = extract_mock_keywords(segments)
+    if not segments:
+        return {
+            "overview": f"[{template_name}] No transcript segments available yet for '{meeting_title}'.",
+            "keywords": keywords,
+        }
+
+    prompt_terms = {
+        w for w in re.findall(r"\b[a-z]{4,20}\b", (custom_prompt or "").lower())
+        if w not in STOP_WORDS
+    }
+
+    section_cues = {
+        "pain": ["issue", "problem", "challenge", "delay", "slow", "blocker", "risk", "difficult", "bottleneck", "concern"],
+        "budget": ["budget", "cost", "price", "pricing", "timeline", "deadline", "quarter", "week", "month", "friday", "launch"],
+        "decision": ["agreed", "decided", "approve", "approved", "lock", "confirm", "target", "goal", "priority", "roadmap"],
+        "win": ["great", "awesome", "success", "completed", "done", "fast", "improved", "achieved", "shipped", "ready"],
+        "action": ["will", "i'll", "need to", "should", "let's", "follow", "assign", "prepare", "schedule", "send"],
+    }
+
+    sections_to_render = focus_sections if focus_sections else ["Key Highlights", "Decisions", "Next Steps"]
+    blocks: List[str] = [f"Template Applied: {template_name}"]
+    if custom_prompt.strip():
+        blocks.append(f"Prompt Focus: {custom_prompt.strip()[:160]}")
+
+    used_indices = set()
+    for sec_title in sections_to_render[:5]:
+        low = sec_title.lower()
+        cues: List[str] = []
+        if any(k in low for k in ["pain", "blocker", "risk", "challenge", "probe", "objection", "debt"]):
+            cues.extend(section_cues["pain"])
+        if any(k in low for k in ["budget", "timeline", "deal", "scope", "schedule"]):
+            cues.extend(section_cues["budget"])
+        if any(k in low for k in ["decision", "signal", "outcome", "goal", "roadmap"]):
+            cues.extend(section_cues["decision"])
+        if any(k in low for k in ["win", "well", "strength", "progress", "highlight"]):
+            cues.extend(section_cues["win"])
+        if any(k in low for k in ["action", "next", "follow", "step", "task"]):
+            cues.extend(section_cues["action"])
+
+        scored = []
+        for idx, seg in enumerate(segments):
+            txt = seg.get("text", "")
+            txt_low = txt.lower()
+            score = sum(2 for c in cues if c in txt_low) + sum(2 for pt in prompt_terms if pt in txt_low)
+            if idx not in used_indices:
+                score += 1
+            scored.append((score, idx, seg))
+
+        scored.sort(key=lambda x: x[0], reverse=True)
+        chosen = scored[:2]
+        lines = []
+        for _, idx, seg in chosen:
+            used_indices.add(idx)
+            ts = format_time_label(seg.get("start_sec", 0))
+            spk = seg.get("speaker_label", "Speaker")
+            lines.append(f"- [{ts}] {spk}: {seg.get('text', '').strip()}")
+
+        blocks.append(f"{sec_title}:\n" + "\n".join(lines))
+
+    return {
+        "overview": "\n\n".join(blocks),
+        "keywords": keywords,
+    }
+
+
+async def generate_templated_summary(
+    meeting_title: str,
+    segments: List[Dict[str, Any]],
+    template_name: str,
+    custom_prompt: str,
+    focus_sections: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """Generates a tailored meeting summary using a Meeting Template and/or custom AI prompt."""
+    sections = focus_sections or []
+    if not segments:
+        return {
+            "overview": f"[{template_name}] No transcript segments found for '{meeting_title}'.",
+            "keywords": [],
+        }
+
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
+    openai_key = os.getenv("OPENAI_API_KEY", "").strip()
+
+    if not groq_key and not openai_key:
+        return _build_offline_templated_summary(meeting_title, segments, template_name, custom_prompt, sections)
+
+    transcript_formatted = "\n".join(
+        f"[{format_time_label(s.get('start_sec', 0))}] {s.get('speaker_label', 'Speaker')}: {s['text']}"
+        for s in segments[:100]
+    )
+    sections_str = ", ".join(sections) if sections else "Key Takeaways, Decisions, Next Steps"
+
+    prompt = f"""You are an executive AI assistant for BriefFlow.ai.
+Apply the meeting template '{template_name}' to '{meeting_title}'.
+Custom Instructions: {custom_prompt}
+Required Sections: {sections_str}
+
+Return ONLY valid JSON matching:
+{{
+  "overview": "Structured summary organized clearly around the required sections with [MM:SS] citations",
+  "keywords": ["5 to 8 relevant keywords"]
+}}
+
+Transcript:
+{transcript_formatted}
+"""
+
+    if groq_key:
+        for model_name in GROQ_MODELS:
+            try:
+                async with httpx.AsyncClient(timeout=8.0) as client:
+                    res = await client.post(
+                        "https://api.groq.com/openai/v1/chat/completions",
+                        headers={"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"},
+                        json={
+                            "model": model_name,
+                            "response_format": {"type": "json_object"},
+                            "messages": [
+                                {"role": "system", "content": "Output valid JSON only."},
+                                {"role": "user", "content": prompt},
+                            ],
+                            "temperature": 0.2,
+                        },
+                    )
+                    if res.status_code == 200:
+                        data = json.loads(res.json()["choices"][0]["message"]["content"])
+                        if data.get("overview"):
+                            return {
+                                "overview": data["overview"],
+                                "keywords": data.get("keywords") or extract_mock_keywords(segments),
+                            }
+            except Exception:
+                continue
+
+    if openai_key:
+        for model_name in OPENAI_MODELS:
+            try:
+                async with httpx.AsyncClient(timeout=8.0) as client:
+                    res = await client.post(
+                        "https://api.openai.com/v1/chat/completions",
+                        headers={"Authorization": f"Bearer {openai_key}", "Content-Type": "application/json"},
+                        json={
+                            "model": model_name,
+                            "response_format": {"type": "json_object"},
+                            "messages": [
+                                {"role": "system", "content": "Output valid JSON only."},
+                                {"role": "user", "content": prompt},
+                            ],
+                            "temperature": 0.2,
+                        },
+                    )
+                    if res.status_code == 200:
+                        data = json.loads(res.json()["choices"][0]["message"]["content"])
+                        if data.get("overview"):
+                            return {
+                                "overview": data["overview"],
+                                "keywords": data.get("keywords") or extract_mock_keywords(segments),
+                            }
+            except Exception:
+                continue
+
+    return _build_offline_templated_summary(meeting_title, segments, template_name, custom_prompt, sections)

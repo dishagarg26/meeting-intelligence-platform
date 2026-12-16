@@ -131,6 +131,28 @@ export interface WorkspaceSettings {
   updated_at: string;
 }
 
+export interface MeetingTemplate {
+  id: number;
+  name: string;
+  slug: string;
+  category: string;
+  description: string;
+  system_prompt: string;
+  focus_sections: string[];
+  color: string;
+  is_builtin: boolean;
+  usage_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ApplyTemplateResult {
+  meeting_id: number;
+  template_name: string;
+  overview: string;
+  keywords: string[];
+}
+
 export const capabilitiesApi = {
   // Live Notetaker Bot
   getBotSessions: () => request<BotSession[]>("/bot/sessions"),
@@ -204,6 +226,46 @@ export const capabilitiesApi = {
   updateSettings: (data: Partial<WorkspaceSettings>) =>
     request<WorkspaceSettings>("/settings", {
       method: "PUT",
+      body: JSON.stringify(data),
+    }),
+
+  // Meeting Templates & Custom AI Prompts
+  getTemplates: () => request<MeetingTemplate[]>("/templates"),
+  createTemplate: (data: {
+    name: string;
+    category: string;
+    description: string;
+    system_prompt: string;
+    focus_sections: string[];
+    color: string;
+  }) =>
+    request<MeetingTemplate>("/templates", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+  updateTemplate: (
+    templateId: number,
+    data: Partial<{
+      name: string;
+      category: string;
+      description: string;
+      system_prompt: string;
+      focus_sections: string[];
+      color: string;
+    }>
+  ) =>
+    request<MeetingTemplate>(`/templates/${templateId}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+  deleteTemplate: (templateId: number) =>
+    request<void>(`/templates/${templateId}`, { method: "DELETE" }),
+  applyTemplateToMeeting: (
+    meetingId: number,
+    data: { template_id?: number; custom_prompt?: string }
+  ) =>
+    request<ApplyTemplateResult>(`/meetings/${meetingId}/apply-template`, {
+      method: "POST",
       body: JSON.stringify(data),
     }),
 };

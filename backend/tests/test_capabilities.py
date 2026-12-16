@@ -157,3 +157,53 @@ def test_workspace_settings_update():
     assert updated["bot_name"] == "BriefFlow Pro"
     assert updated["retention_days"] == 365
     assert updated["saml_sso_enabled"] is True
+
+
+
+def test_meeting_templates_crud_and_apply():
+    list_res = client.get("/api/templates")
+    assert list_res.status_code == 200
+    builtins = list_res.json()
+    assert len(builtins) >= 5
+
+    create_res = client.post(
+        "/api/templates",
+        json={
+            "name": "QBR Executive Review",
+            "category": "Customer Success",
+            "description": "Summarize customer ROI, adoption metrics, and renewal risks.",
+            "system_prompt": "Focus on adoption milestones, QBR outcomes, and renewal timeline.",
+            "focus_sections": ["Adoption Wins", "Renewal Risks", "Next Steps"],
+            "color": "emerald",
+        },
+    )
+    assert create_res.status_code == 201
+    tpl = create_res.json()
+    assert tpl["is_builtin"] is False
+    tid = tpl["id"]
+
+    upd_res = client.put(
+        f"/api/templates/{tid}",
+        json={"description": "Updated QBR description"},
+    )
+    assert upd_res.status_code == 200
+    assert upd_res.json()["description"] == "Updated QBR description"
+
+    apply_res = client.post(
+        "/api/meetings/1/apply-template",
+        json={"template_id": tid, "custom_prompt": "Emphasize roadmap launch dates"},
+    )
+    assert apply_res.status_code == 200
+    applied = apply_res.json()
+    assert applied["template_name"] == "QBR Executive Review"
+    assert "Adoption Wins:" in applied["overview"]
+
+    adhoc_res = client.post(
+        "/api/meetings/1/apply-template",
+        json={"custom_prompt": "List any timeline blockers and launch owners"},
+    )
+    assert adhoc_res.status_code == 200
+    assert adhoc_res.json()["template_name"] == "Custom AI Prompt"
+
+    del_res = client.delete(f"/api/templates/{tid}")
+    assert del_res.status_code == 204
