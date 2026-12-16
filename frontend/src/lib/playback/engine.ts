@@ -114,7 +114,7 @@ function resolveAudioUrl(url: string): string {
   let apiBase = process.env.NEXT_PUBLIC_API_URL?.trim();
   if (!apiBase) {
     if (typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
-      apiBase = "http://127.0.0.1:8000/api";
+      apiBase = "https://briefflow-backend.onrender.com/api";
     } else {
       apiBase = "http://127.0.0.1:8000/api";
     }

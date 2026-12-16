@@ -1,7 +1,11 @@
 function getApiBase(): string {
   let base = process.env.NEXT_PUBLIC_API_URL?.trim();
   if (!base) {
-    base = "http://127.0.0.1:8000/api";
+    if (typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
+      base = "https://briefflow-backend.onrender.com/api";
+    } else {
+      base = "http://127.0.0.1:8000/api";
+    }
   }
   base = base.replace(/\/+$/, "");
   if (!base.endsWith("/api") && !base.includes("/api")) {
