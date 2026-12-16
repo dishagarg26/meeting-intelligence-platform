@@ -117,20 +117,23 @@ export default function LibraryPage() {
     <AppShell>
       <div className="space-y-6">
         {/* Hero Intelligence Header */}
-        <section className="relative overflow-hidden rounded-3xl border border-border/80 bg-card/85 backdrop-blur-xl p-6 sm:p-7 shadow-sm">
-          <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-brand-500/15 blur-3xl" />
-          <div className="pointer-events-none absolute -left-16 -bottom-20 h-48 w-48 rounded-full bg-sky-500/10 blur-3xl" />
+        <section className="relative overflow-hidden rounded-3xl border border-violet-500/25 bg-gradient-to-br from-card via-card/95 to-violet-500/[0.06] dark:from-[#161336] dark:via-[#12102b] dark:to-[#0e1938] p-6 sm:p-7 shadow-md shadow-violet-500/5">
+          {/* Colorful Top Spectrum Strip */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-violet-500 via-fuchsia-500 via-50% to-cyan-400" />
+          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-fuchsia-500/20 blur-3xl" />
+          <div className="pointer-events-none absolute right-32 -bottom-24 h-56 w-56 rounded-full bg-cyan-500/15 blur-3xl" />
+          <div className="pointer-events-none absolute -left-16 -bottom-20 h-52 w-52 rounded-full bg-violet-500/20 blur-3xl" />
 
           <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
             <div className="space-y-2.5 max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-[11px] font-semibold text-brand-700 dark:text-brand-300">
-                <Sparkles className="w-3.5 h-3.5 text-brand-500" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-violet-500/15 via-fuchsia-500/15 to-cyan-500/15 border border-fuchsia-500/25 text-[11px] font-semibold text-violet-700 dark:text-fuchsia-200">
+                <Sparkles className="w-3.5 h-3.5 text-fuchsia-500 dark:text-fuchsia-300" />
                 <span>BriefFlow Intelligence Hub</span>
               </div>
 
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
                 My Meetings,{" "}
-                <span className="bg-gradient-to-r from-brand-600 via-violet-500 to-sky-500 dark:from-brand-300 dark:via-violet-300 dark:to-sky-300 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-400 dark:from-violet-300 dark:via-fuchsia-300 dark:to-cyan-300 bg-clip-text text-transparent">
                   Distilled.
                 </span>
               </h1>
@@ -140,20 +143,20 @@ export default function LibraryPage() {
               </p>
             </div>
 
-            {/* Live Stats + Quick Actions */}
+            {/* Live Colorful Stats + Quick Actions */}
             <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-3">
               <div className="grid grid-cols-3 gap-2.5">
-                <div className="px-3.5 py-2.5 rounded-2xl bg-background/80 border border-border/80 text-left">
-                  <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    <AudioWaveform className="w-3 h-3 text-brand-500" />
+                <div className="px-3.5 py-2.5 rounded-2xl bg-gradient-to-br from-violet-500/15 to-fuchsia-500/10 border border-violet-500/25 text-left shadow-xs">
+                  <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-violet-700 dark:text-violet-300">
+                    <AudioWaveform className="w-3.5 h-3.5 text-violet-500 dark:text-violet-400" />
                     <span>Meetings</span>
                   </div>
                   <p className="text-lg font-bold font-mono text-foreground mt-0.5">{total}</p>
                 </div>
 
-                <div className="px-3.5 py-2.5 rounded-2xl bg-background/80 border border-border/80 text-left">
-                  <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    <Clock className="w-3 h-3 text-sky-500" />
+                <div className="px-3.5 py-2.5 rounded-2xl bg-gradient-to-br from-cyan-500/15 to-sky-500/10 border border-cyan-500/25 text-left shadow-xs">
+                  <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-300">
+                    <Clock className="w-3.5 h-3.5 text-cyan-500 dark:text-cyan-400" />
                     <span>Audio</span>
                   </div>
                   <p className="text-lg font-bold font-mono text-foreground mt-0.5">
@@ -161,9 +164,9 @@ export default function LibraryPage() {
                   </p>
                 </div>
 
-                <div className="px-3.5 py-2.5 rounded-2xl bg-background/80 border border-border/80 text-left">
-                  <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    <CheckSquare className="w-3 h-3 text-emerald-500" />
+                <div className="px-3.5 py-2.5 rounded-2xl bg-gradient-to-br from-emerald-500/15 to-teal-500/10 border border-emerald-500/25 text-left shadow-xs">
+                  <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                    <CheckSquare className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
                     <span>Actions</span>
                   </div>
                   <p className="text-lg font-bold font-mono text-foreground mt-0.5">{stats.totalActions}</p>
@@ -173,16 +176,16 @@ export default function LibraryPage() {
               <div className="flex items-center gap-2 justify-end">
                 <Link
                   href="/search"
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground bg-background/80 hover:bg-muted/70 border border-border/80 rounded-xl transition-colors"
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-cyan-700 dark:text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/25 rounded-xl transition-colors"
                 >
                   <Search className="w-3.5 h-3.5" />
                   <span>Deep Search</span>
                 </Link>
                 <button
                   onClick={() => fetchMeetings()}
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground bg-background/80 hover:bg-muted/70 border border-border/80 rounded-xl transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-violet-700 dark:text-violet-300 bg-violet-500/10 hover:bg-violet-500/20 border border-violet-500/25 rounded-xl transition-colors cursor-pointer"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-brand-500" : ""}`} />
+                  <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
                   <span>Refresh</span>
                 </button>
               </div>

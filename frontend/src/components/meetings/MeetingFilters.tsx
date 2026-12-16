@@ -1,17 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Search, Filter, Calendar, Users, Tag as TagIcon, X, ArrowUpDown, ChevronDown } from "lucide-react";
+import { Search, Calendar, Users, Tag as TagIcon, X, ArrowUpDown, ChevronDown } from "lucide-react";
 import { Participant, Tag } from "@/types/api";
-
-interface FilterState {
-  q: string;
-  participantId?: number;
-  tagName?: string;
-  dateFrom?: string; // YYYY-MM-DD
-  dateTo?: string;   // YYYY-MM-DD
-  sort: string;
-}
 
 interface MeetingFiltersProps {
   participants: Participant[];
@@ -78,17 +69,17 @@ export function MeetingFilters({ participants, tags, onFilterChange }: MeetingFi
   };
 
   return (
-    <div className="bg-card border border-border rounded-2xl p-4 shadow-sm mb-6 space-y-3">
+    <div className="bg-card/85 backdrop-blur-sm border border-border/80 rounded-2xl p-4 shadow-sm mb-6 space-y-3">
       {/* Top Row: Search & Sort */}
       <div className="flex flex-col sm:flex-row items-center gap-3">
         <div className="relative flex-1 w-full">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-cyan-500" />
           <input
             type="text"
             placeholder="Search meetings by title or transcript content..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-border/80 bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-all"
+            className="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-border/80 bg-background/90 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 transition-all"
           />
           {searchTerm && (
             <button
@@ -103,11 +94,11 @@ export function MeetingFilters({ participants, tags, onFilterChange }: MeetingFi
         {/* Sort Dropdown */}
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <div className="relative w-full sm:w-48">
-            <ArrowUpDown className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+            <ArrowUpDown className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-violet-500 pointer-events-none" />
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value)}
-              className="w-full pl-8 pr-8 py-2 text-xs font-medium rounded-xl border border-border/80 bg-background text-foreground hover:bg-muted/40 focus:outline-none focus:ring-2 focus:ring-brand-500/40 appearance-none cursor-pointer"
+              className="w-full pl-8 pr-8 py-2 text-xs font-semibold rounded-xl border border-border/80 bg-background/90 text-foreground hover:border-violet-500/40 focus:outline-none focus:ring-2 focus:ring-violet-500/40 appearance-none cursor-pointer"
             >
               <option value="date_desc" className="bg-card text-foreground">Most Recent</option>
               <option value="date_asc" className="bg-card text-foreground">Oldest First</option>
@@ -123,12 +114,12 @@ export function MeetingFilters({ participants, tags, onFilterChange }: MeetingFi
         {/* Participant Filter */}
         <div className="relative">
           <div className="absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
-            <Users className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
+            <Users className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
           </div>
           <select
             value={selectedParticipant}
             onChange={(e) => setSelectedParticipant(e.target.value)}
-            className="pl-8 pr-8 py-1.5 text-xs font-semibold rounded-lg border border-border bg-background dark:bg-[#181537] text-slate-800 dark:text-slate-100 hover:border-brand-500/50 focus:outline-none focus:ring-2 focus:ring-brand-500/30 appearance-none cursor-pointer transition-colors shadow-sm"
+            className="pl-8 pr-8 py-1.5 text-xs font-semibold rounded-lg border border-cyan-500/25 bg-cyan-500/[0.06] dark:bg-[#181537] text-slate-800 dark:text-slate-100 hover:border-cyan-500/50 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 appearance-none cursor-pointer transition-colors shadow-sm"
           >
             <option value="" className="bg-white dark:bg-[#181537] text-slate-900 dark:text-slate-100 font-medium">
               All Participants
@@ -145,12 +136,12 @@ export function MeetingFilters({ participants, tags, onFilterChange }: MeetingFi
         {/* Tag Filter */}
         <div className="relative">
           <div className="absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
-            <TagIcon className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
+            <TagIcon className="w-3.5 h-3.5 text-fuchsia-600 dark:text-fuchsia-400" />
           </div>
           <select
             value={selectedTag}
             onChange={(e) => setSelectedTag(e.target.value)}
-            className="pl-8 pr-8 py-1.5 text-xs font-semibold rounded-lg border border-border bg-background dark:bg-[#181537] text-slate-800 dark:text-slate-100 hover:border-brand-500/50 focus:outline-none focus:ring-2 focus:ring-brand-500/30 appearance-none cursor-pointer transition-colors shadow-sm"
+            className="pl-8 pr-8 py-1.5 text-xs font-semibold rounded-lg border border-fuchsia-500/25 bg-fuchsia-500/[0.06] dark:bg-[#181537] text-slate-800 dark:text-slate-100 hover:border-fuchsia-500/50 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/30 appearance-none cursor-pointer transition-colors shadow-sm"
           >
             <option value="" className="bg-white dark:bg-[#181537] text-slate-900 dark:text-slate-100 font-medium">
               All Tags
@@ -165,9 +156,9 @@ export function MeetingFilters({ participants, tags, onFilterChange }: MeetingFi
         </div>
 
         {/* Date From */}
-        <div className="flex items-center gap-1.5 text-xs text-foreground bg-background dark:bg-[#181537] border border-border rounded-lg px-2.5 py-1 shadow-sm">
-          <Calendar className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
-          <span className="text-[10px] uppercase font-bold text-muted-foreground">From</span>
+        <div className="flex items-center gap-1.5 text-xs text-foreground bg-emerald-500/[0.06] dark:bg-[#181537] border border-emerald-500/25 rounded-lg px-2.5 py-1 shadow-sm">
+          <Calendar className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+          <span className="text-[10px] uppercase font-bold text-emerald-700 dark:text-emerald-300">From</span>
           <input
             type="date"
             value={dateFrom}
@@ -177,8 +168,8 @@ export function MeetingFilters({ participants, tags, onFilterChange }: MeetingFi
         </div>
 
         {/* Date To */}
-        <div className="flex items-center gap-1.5 text-xs text-foreground bg-background dark:bg-[#181537] border border-border rounded-lg px-2.5 py-1 shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-muted-foreground">To</span>
+        <div className="flex items-center gap-1.5 text-xs text-foreground bg-amber-500/[0.06] dark:bg-[#181537] border border-amber-500/25 rounded-lg px-2.5 py-1 shadow-sm">
+          <span className="text-[10px] uppercase font-bold text-amber-700 dark:text-amber-300">To</span>
           <input
             type="date"
             value={dateTo}

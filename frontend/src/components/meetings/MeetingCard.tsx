@@ -24,32 +24,100 @@ interface MeetingCardProps {
   onDelete?: (m: MeetingListItem) => void;
 }
 
+const CARD_ACCENTS = [
+  {
+    topBar: "from-violet-500 via-fuchsia-500 to-pink-500",
+    borderHover: "hover:border-fuchsia-500/50",
+    glow: "bg-fuchsia-500/15",
+    waveBar: "from-violet-500 via-fuchsia-400 to-pink-400",
+    waveBg: "bg-violet-500/[0.06] border-violet-500/20",
+  },
+  {
+    topBar: "from-cyan-400 via-sky-500 to-indigo-500",
+    borderHover: "hover:border-cyan-500/50",
+    glow: "bg-cyan-500/15",
+    waveBar: "from-cyan-400 via-sky-400 to-indigo-400",
+    waveBg: "bg-cyan-500/[0.06] border-cyan-500/20",
+  },
+  {
+    topBar: "from-emerald-400 via-teal-500 to-cyan-500",
+    borderHover: "hover:border-emerald-500/50",
+    glow: "bg-emerald-500/15",
+    waveBar: "from-emerald-400 via-teal-400 to-cyan-400",
+    waveBg: "bg-emerald-500/[0.06] border-emerald-500/20",
+  },
+  {
+    topBar: "from-amber-400 via-orange-500 to-rose-500",
+    borderHover: "hover:border-amber-500/50",
+    glow: "bg-amber-500/15",
+    waveBar: "from-amber-400 via-orange-400 to-rose-400",
+    waveBg: "bg-amber-500/[0.06] border-amber-500/20",
+  },
+  {
+    topBar: "from-rose-500 via-pink-500 to-violet-500",
+    borderHover: "hover:border-rose-500/50",
+    glow: "bg-rose-500/15",
+    waveBar: "from-rose-400 via-pink-400 to-violet-400",
+    waveBg: "bg-rose-500/[0.06] border-rose-500/20",
+  },
+  {
+    topBar: "from-indigo-500 via-purple-500 to-cyan-400",
+    borderHover: "hover:border-indigo-500/50",
+    glow: "bg-indigo-500/15",
+    waveBar: "from-indigo-400 via-purple-400 to-cyan-400",
+    waveBg: "bg-indigo-500/[0.06] border-indigo-500/20",
+  },
+];
+
+const TAG_PALETTES = [
+  "bg-violet-500/12 text-violet-700 dark:text-violet-300 border-violet-500/25",
+  "bg-cyan-500/12 text-cyan-700 dark:text-cyan-300 border-cyan-500/25",
+  "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
+  "bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25",
+  "bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25",
+  "bg-fuchsia-500/12 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-500/25",
+];
+
+function getTagColor(name: string): string {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return TAG_PALETTES[Math.abs(hash) % TAG_PALETTES.length];
+}
+
 export function MeetingCard({ meeting, onEdit, onDelete }: MeetingCardProps) {
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
 
+  const accent = CARD_ACCENTS[meeting.id % CARD_ACCENTS.length];
+
   const sourceLabels = {
-    seed: { text: "Sample", color: "bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-500/20" },
-    upload: { text: "Uploaded", color: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20" },
-    manual: { text: "Manual", color: "bg-violet-500/10 text-violet-600 dark:text-violet-300 border border-violet-500/20" },
+    seed: { text: "Sample", color: "bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30" },
+    upload: { text: "Uploaded", color: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30" },
+    manual: { text: "Manual", color: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30" },
   };
 
   const sourceBadge = sourceLabels[meeting.source as keyof typeof sourceLabels] || sourceLabels.manual;
 
-  // Deterministic mini-waveform heights seeded by meeting id and duration
+  // Deterministic mini-waveform heights in pixels (between 6px and 26px)
   const waveformBars = useMemo(() => {
     const seed = (meeting.id * 37 + (meeting.duration_sec || 120)) || 42;
-    return Array.from({ length: 22 }, (_, i) => {
-      const wave = Math.abs(Math.sin((i + 1) * 0.72 + seed * 0.13) * 0.75 + Math.cos(i * 1.3 + seed) * 0.25);
-      return Math.max(22, Math.min(100, Math.round(wave * 100)));
+    return Array.from({ length: 24 }, (_, i) => {
+      const wave = Math.abs(Math.sin((i + 1) * 0.78 + seed * 0.17) * 0.72 + Math.cos(i * 1.45 + seed) * 0.28);
+      return Math.max(6, Math.min(26, Math.round(wave * 26)));
     });
   }, [meeting.id, meeting.duration_sec]);
 
   return (
-    <div className="group relative overflow-hidden bg-card/90 backdrop-blur-sm border border-border/80 hover:border-brand-500/50 rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-brand-500/10 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between">
-      {/* Subtle Top Gradient Accent on Hover */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-brand-500 to-sky-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+    <div
+      className={`group relative overflow-hidden bg-card/90 backdrop-blur-sm border border-border/80 ${accent.borderHover} rounded-2xl p-5 shadow-sm hover:shadow-xl hover:shadow-violet-500/10 hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between`}
+    >
+      {/* Colorful Top Gradient Accent Strip */}
+      <div className={`pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${accent.topBar} opacity-75 group-hover:opacity-100 transition-opacity`} />
+      {/* Soft Ambient Corner Glow */}
+      <div className={`pointer-events-none absolute -right-12 -top-12 w-32 h-32 rounded-full ${accent.glow} blur-2xl opacity-50 group-hover:opacity-90 transition-opacity`} />
 
-      <div>
+      <div className="relative">
         {/* Card Header: Source & Action Menu */}
         <div className="flex items-center justify-between gap-2 mb-3.5">
           <div className="flex items-center gap-2">
@@ -57,8 +125,8 @@ export function MeetingCard({ meeting, onEdit, onDelete }: MeetingCardProps) {
               {sourceBadge.text}
             </span>
             {meeting.has_transcript ? (
-              <span className="flex items-center gap-1 text-[11px] text-brand-600 dark:text-brand-300 font-semibold bg-brand-500/10 border border-brand-500/20 px-2 py-0.5 rounded-md">
-                <Sparkles className="w-3 h-3" />
+              <span className="flex items-center gap-1 text-[11px] text-fuchsia-700 dark:text-fuchsia-300 font-semibold bg-gradient-to-r from-violet-500/15 to-fuchsia-500/15 border border-fuchsia-500/25 px-2 py-0.5 rounded-md">
+                <Sparkles className="w-3 h-3 text-fuchsia-500 dark:text-fuchsia-300" />
                 <span>AI Synced</span>
               </span>
             ) : (
@@ -131,37 +199,37 @@ export function MeetingCard({ meeting, onEdit, onDelete }: MeetingCardProps) {
         {/* Title */}
         <Link href={`/meetings/${meeting.id}`} className="block group/link">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="text-base font-bold text-foreground group-hover/link:text-brand-600 dark:group-hover/link:text-brand-300 transition-colors line-clamp-2 leading-snug">
+            <h3 className="text-base font-bold text-foreground group-hover/link:text-brand-600 dark:group-hover/link:text-cyan-300 transition-colors line-clamp-2 leading-snug">
               {meeting.title}
             </h3>
-            <ArrowUpRight className="w-4 h-4 shrink-0 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-brand-500 transition-all mt-0.5" />
+            <ArrowUpRight className="w-4 h-4 shrink-0 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-cyan-400 transition-all mt-0.5" />
           </div>
         </Link>
 
-        {/* Mini Audio Waveform Preview */}
+        {/* Mini Colorful Audio Waveform Preview */}
         {meeting.has_transcript && (
           <Link
             href={`/meetings/${meeting.id}`}
-            className="mt-3.5 px-2.5 py-2 rounded-xl bg-muted/40 border border-border/50 flex items-center gap-[3px] h-8 group-hover:border-brand-500/25 group-hover:bg-brand-500/[0.04] transition-colors"
+            className={`mt-3.5 px-3 py-1.5 rounded-xl border ${accent.waveBg} flex items-center justify-between gap-[3px] h-10 transition-all group-hover:scale-[1.01]`}
             aria-hidden="true"
           >
-            {waveformBars.map((height, idx) => (
+            {waveformBars.map((px, idx) => (
               <span
                 key={idx}
-                className="flex-1 rounded-full bg-gradient-to-t from-brand-500/45 to-violet-400/75 group-hover:from-brand-500/75 group-hover:to-sky-400/90 transition-colors"
-                style={{ height: `${height}%` }}
+                className={`flex-1 rounded-full bg-gradient-to-t ${accent.waveBar} opacity-80 group-hover:opacity-100 transition-opacity`}
+                style={{ height: `${px}px` }}
               />
             ))}
           </Link>
         )}
 
-        {/* Tags */}
+        {/* Colorful Tags */}
         {meeting.tags && meeting.tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mt-3">
             {meeting.tags.map((t) => (
               <span
                 key={t.id}
-                className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-muted/60 text-muted-foreground border border-border/40"
+                className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${getTagColor(t.name)}`}
               >
                 #{t.name}
               </span>
@@ -171,7 +239,7 @@ export function MeetingCard({ meeting, onEdit, onDelete }: MeetingCardProps) {
       </div>
 
       {/* Footer Info */}
-      <div className="mt-5 pt-3.5 border-t border-border/60 flex items-center justify-between gap-2">
+      <div className="relative mt-5 pt-3.5 border-t border-border/60 flex items-center justify-between gap-2">
         {/* Participants Avatars */}
         <div className="flex items-center -space-x-2 overflow-hidden">
           {meeting.participants.slice(0, 4).map((p) => {
@@ -196,17 +264,17 @@ export function MeetingCard({ meeting, onEdit, onDelete }: MeetingCardProps) {
         {/* Meta Pills */}
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           <div className="flex items-center gap-1 font-mono text-[11px]" title="Duration">
-            <Clock className="w-3.5 h-3.5" />
+            <Clock className="w-3.5 h-3.5 text-cyan-500 dark:text-cyan-400" />
             <span>{formatDuration(meeting.duration_sec)}</span>
           </div>
 
           <div className="flex items-center gap-1 text-[11px]" title="Date">
-            <Calendar className="w-3.5 h-3.5" />
+            <Calendar className="w-3.5 h-3.5 text-violet-500 dark:text-violet-400" />
             <span>{formatRelativeDate(meeting.date)}</span>
           </div>
 
           {meeting.action_items_count > 0 && (
-            <div className="flex items-center gap-1 text-brand-600 dark:text-brand-400 font-semibold text-[11px]" title="Action Items">
+            <div className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold text-[11px]" title="Action Items">
               <CheckSquare className="w-3.5 h-3.5" />
               <span>{meeting.action_items_count}</span>
             </div>
