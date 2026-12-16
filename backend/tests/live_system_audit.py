@@ -1,5 +1,5 @@
 """
-Comprehensive Live System Audit Script for Fireflies Clone
+Comprehensive Live System Audit Script for Meeting Intelligence Platform
 Tests every feature and endpoint live against the running server.
 """
 import urllib.request
@@ -30,7 +30,7 @@ def http_json(url: str, method: str = "GET", payload: dict = None):
 
 def run_all_checks():
     print("=" * 60)
-    print("STARTING LIVE SYSTEM AUDIT FOR FIREFLIES.AI CLONE")
+    print("STARTING LIVE SYSTEM AUDIT FOR MEETING INTELLIGENCE PLATFORM")
     print("=" * 60)
 
     # 1. Health Endpoint

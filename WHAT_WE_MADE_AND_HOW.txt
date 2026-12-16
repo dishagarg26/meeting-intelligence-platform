@@ -1,5 +1,5 @@
 ================================================================================
-                    FIREFLIES.AI CLONE — MEETING INTELLIGENCE PLATFORM
+                         MEETING INTELLIGENCE PLATFORM
                               WHAT WE MADE AND HOW WE BUILT IT
 ================================================================================
 
@@ -19,8 +19,8 @@ TABLE OF CONTENTS:
 ================================================================================
 1. EXECUTIVE SUMMARY
 ================================================================================
-We built an enterprise-grade, full-stack Meeting Intelligence Platform modeled 
-after Fireflies.ai. The platform ingests meeting recordings/transcripts, synthesizes 
+We built an enterprise-grade, full-stack Meeting Intelligence Platform designed
+for modern team workflows. The platform ingests meeting recordings/transcripts, synthesizes 
 lifelike multi-speaker audio using zero-cost Microsoft Edge Neural TTS, and delivers 
 real-time, bidirectional synchronized audio playback with live transcript highlighting.
 
@@ -305,7 +305,7 @@ Starting the Backend:
 ---------------------
 cd backend
 source .venv/bin/activate
-export PYTHONPATH=/Users/sonali/Desktop/Scaler_AI
+export PYTHONPATH=.
 uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
 
 Starting the Frontend:

@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 load_dotenv(dotenv_path="../.env")
-load_dotenv(dotenv_path="/Users/sonali/Desktop/Scaler_AI/.env")
+load_dotenv(dotenv_path="backend/.env")
 
 async def test():
     key = os.getenv("OPENAI_API_KEY", "").strip()
@@ -19,7 +19,7 @@ async def test():
                 json={
                     "model": "tts-1",
                     "voice": "alloy",
-                    "input": "Hello world from Fireflies clone",
+                    "input": "Hello world from Meeting Intelligence Platform",
                     "response_format": "mp3"
                 }
             )

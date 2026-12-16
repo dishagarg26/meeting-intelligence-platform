@@ -40,7 +40,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Fireflies Clone API",
+    title="Meeting Intelligence Platform API",
     description="Meeting intelligence platform with synchronized audio playback, AI summaries, and action item tracking.",
     version="1.0.0",
     lifespan=lifespan,
@@ -57,7 +57,7 @@ origins = [
     "http://127.0.0.1:3000",
     "http://localhost:3001",
     "http://127.0.0.1:3001",
-    "https://scaler-ai-zeta.vercel.app",
+    # Additional origins can be configured via CORS_ORIGINS
 ]
 
 env_cors = os.getenv("CORS_ORIGINS")
@@ -120,7 +120,7 @@ for pfx in ["/api", ""]:
 @app.get("/")
 def root():
     return {
-        "message": "Fireflies Clone API is running",
+        "message": "Meeting Intelligence Platform API is running",
         "documentation": "/docs",
         "health": "/api/health"
     }

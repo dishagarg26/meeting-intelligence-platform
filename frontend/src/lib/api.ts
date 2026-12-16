@@ -16,7 +16,7 @@ function getApiBase(): string {
   let base = process.env.NEXT_PUBLIC_API_URL?.trim();
   if (!base) {
     if (typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
-      base = "https://scaler-ai-backend-q590.onrender.com/api";
+      base = "http://127.0.0.1:8000/api";
     } else {
       base = "http://127.0.0.1:8000/api";
     }
