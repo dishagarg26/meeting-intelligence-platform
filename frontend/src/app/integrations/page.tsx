@@ -20,7 +20,7 @@ export default function IntegrationsPage() {
         <div>
           <h1 className="text-2xl font-bold text-foreground">Integrations & Workflows</h1>
           <p className="text-xs text-muted-foreground mt-1">
-            Connect Fireflies with your existing productivity, CRM, and project management stack
+            Connect BriefFlow.ai with your existing productivity, CRM, and project management stack
           </p>
         </div>
 

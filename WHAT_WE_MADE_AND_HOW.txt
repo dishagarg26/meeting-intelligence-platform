@@ -75,7 +75,7 @@ copilot that understands participant identities (including current user Sarah Ch
 - Export Capabilities:
   * Export transcript and summary to Markdown (.md), Plain Text (.txt), and JSON (.json).
 
-- Fireflies Design System & Dark/Light Mode:
+- BriefFlow Design System & Dark/Light Mode:
   * High-contrast dark and light modes.
   * Accessible Radix UI dialogs, smooth seekbar scrubbing, and responsive layouts.
 
@@ -87,7 +87,7 @@ Frontend Architecture:
 ----------------------
 - Framework: Next.js 14 (App Router)
 - Language: TypeScript (strict type checking)
-- Styling: Tailwind CSS with custom Fireflies design system (custom brand purple palette)
+- Styling: Tailwind CSS with custom BriefFlow design system (custom brand purple palette)
 - Icons: Lucide React
 - Audio & State: Custom React hooks (usePlayer, useAudioPlayer)
 - API Client: Typed Fetch wrapper with error handling

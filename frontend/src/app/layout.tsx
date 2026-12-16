@@ -4,7 +4,7 @@ import { ToastProvider } from "@/components/ui/Toast";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 
 export const metadata: Metadata = {
-  title: "Fireflies.ai — Meeting Intelligence & Synchronized Transcripts",
+  title: "BriefFlow.ai — Meeting Intelligence & Synchronized Transcripts",
   description: "Record, transcribe, search, and analyze voice meetings with synchronized audio playback and AI insights.",
 };
 

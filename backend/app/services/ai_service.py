@@ -170,7 +170,7 @@ async def generate_meeting_ai_data(
         f"[{int(s['start_sec'])}s] {s.get('speaker_label', 'Speaker')}: {s['text']}"
         for s in segments[:100]
     )
-    prompt = f"""You are an executive AI meeting assistant for Fireflies.
+    prompt = f"""You are an executive AI meeting assistant for BriefFlow.ai.
 Analyze this transcript for the meeting '{meeting_title}'.
 Return a valid JSON object matching this exact schema:
 {{
@@ -351,7 +351,7 @@ async def answer_meeting_chat_question(
         for s in segments[:100]
     )
 
-    prompt = f"""You are an executive AI assistant for Fireflies.
+    prompt = f"""You are an executive AI assistant for BriefFlow.ai.
 Answer the user's question concisely, professionally, and accurately based ONLY on this meeting transcript for '{meeting_title}'.
 
 Current User Context:

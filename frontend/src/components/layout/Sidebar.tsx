@@ -64,7 +64,7 @@ export function Sidebar({ onOpenNewMeeting, isOpenMobile = false, onCloseMobile 
                 <Sparkles className="w-4 h-4" />
               </div>
               <span className="font-bold text-lg tracking-tight bg-gradient-to-r from-slate-900 via-brand-900 to-brand-600 dark:from-white dark:via-brand-200 dark:to-brand-400 bg-clip-text text-transparent">
-                Fireflies.ai
+                BriefFlow.ai
               </span>
             </Link>
           </div>

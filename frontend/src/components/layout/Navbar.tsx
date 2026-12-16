@@ -26,7 +26,7 @@ export function Navbar({ onOpenMobileMenu, onOpenNewMeeting }: NavbarProps) {
           <div className="w-7 h-7 rounded-lg bg-brand-500 flex items-center justify-center text-white">
             <Sparkles className="w-3.5 h-3.5" />
           </div>
-          <span className="font-bold text-sm tracking-tight text-foreground">Fireflies</span>
+          <span className="font-bold text-sm tracking-tight text-foreground">BriefFlow.ai</span>
         </Link>
       </div>
 

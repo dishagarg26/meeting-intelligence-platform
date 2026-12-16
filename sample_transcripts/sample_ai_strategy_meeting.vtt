@@ -1,7 +1,7 @@
 WEBVTT
 
 00:00:01.000 --> 00:00:08.000
-<v Sarah Chen>Good afternoon everyone. Let's discuss our AI integration roadmap for the Fireflies intelligence platform.
+<v Sarah Chen>Good afternoon everyone. Let's discuss our AI integration roadmap for the BriefFlow.ai intelligence platform.
 
 00:00:08.500 --> 00:00:16.000
 <v Alex Rivera>I've configured our multi-model fallback pipeline with Groq and OpenAI. Response latencies are currently sub-second.
